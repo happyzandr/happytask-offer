@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offer Card — Value Clarity Redesign</title>
+<style>
+  :root{
+    --orange:#F7880C;
+    --orange-soft:#FFF3E6;
+    --ink:#1c2024;
+    --ink-soft:#5b6470;
+    --muted:#9aa3ad;
+    --line:#eceef1;
+    --green:#16a34a;
+    --green-soft:#ecfdf3;
+    --card:#ffffff;
+    --bg:#f6f7f9;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:48px 20px 80px}
+  .page-note{
+    max-width:760px;margin:0 auto 36px;text-align:center;color:var(--ink-soft);font-size:15px;
+  }
+  .page-note b{color:var(--ink)}
+
+  .offer-card-title{
+    text-align:center;font-size:34px;font-weight:800;letter-spacing:-.02em;margin:0 0 32px;
+  }
+  /* one-line clarifier — the single most important confusion-killer */
+  .value-legend{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin:0 auto 32px;font-size:13.5px;color:var(--ink-soft);
+  }
+  .value-legend .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-weight:600;color:var(--ink-soft);
+  }
+  .value-legend s{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+
+  .offer-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+
+  .offer-tier{
+    background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:28px 26px;position:relative;
+    display:flex;flex-direction:column;
+  }
+  /* free tier is shorter — pin its price box + button to the bottom so both
+     cards line up at the same height with matching CTA positions */
+  .offer-tier-free .stack-total{margin-top:auto}
+  .offer-tier-paid{border-color:var(--orange);box-shadow:0 14px 40px -22px rgba(247,136,12,.55)}
+
+  .offer-tier-badge{
+    position:absolute;top:24px;right:24px;background:var(--orange-soft);color:var(--orange);
+    font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    padding:6px 11px;border-radius:8px;
+  }
+  .offer-tier-name{font-size:23px;font-weight:800;letter-spacing:-.01em}
+  .offer-tier-price{margin-top:2px;font-size:15px;font-weight:700;color:var(--ink-soft)}
+  .offer-tier-paid .offer-tier-price{color:var(--orange);font-size:17px}
+  .offer-tier-pitch{margin-top:14px;color:var(--ink-soft);font-size:14.5px;min-height:44px}
+
+  hr.div{border:none;border-top:1px solid var(--line);margin:20px 0}
+
+  /* guarantee — full-bleed green band: header tinted, body on white,
+     dashed split appears only when open. Bleeds to the card's inner edges
+     (negative margins = the card's 26px horizontal padding), text realigned
+     by re-adding 26px padding inside the header and body. */
+  .offer-guarantee{
+    margin:8px -26px 16px;
+    border-top:1px solid #d2e9d4;
+    border-bottom:1px solid #d2e9d4;
+    background:transparent;
+  }
+  .offer-guarantee-header{
+    display:flex;align-items:center;gap:9px;
+    background:var(--green-soft);
+    padding:13px 26px;
+    font-weight:800;color:#15803d;font-size:14.5px;cursor:pointer;list-style:none;
+  }
+  .offer-guarantee-header::-webkit-details-marker{display:none}
+  .offer-guarantee-icon{display:inline-flex;width:20px;height:20px;color:#fff;background:var(--green);border-radius:50%;align-items:center;justify-content:center;flex:0 0 auto}
+  .offer-guarantee-icon svg{width:13px;height:13px}
+  .offer-guarantee-caret{margin-left:auto;color:#15803d;transition:transform .2s;flex:0 0 auto}
+  .offer-guarantee[open] .offer-guarantee-caret{transform:rotate(180deg)}
+  .offer-guarantee-body{
+    margin:0;padding:13px 26px 15px;
+    border-top:1px dashed #b7e0bb;
+    font-size:13.5px;color:var(--ink-soft);line-height:1.55;
+    background:#fff;
+  }
+  .offer-guarantee-body strong{color:var(--ink);font-weight:800}
+
+  /* feature list */
+  .offer-feature-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .offer-feature{display:flex;align-items:flex-start;gap:11px;padding:9px 2px}
+  .offer-feature-icon{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+  .offer-feature.on  .offer-feature-icon{background:var(--green);color:#fff}
+  .offer-feature.off .offer-feature-icon{background:#fde8e8;color:#e11d48}
+  .offer-feature-icon svg{width:13px;height:13px}
+  .offer-feature.off .offer-feature-label{color:var(--muted)}
+
+  .offer-feature-label,.offer-feature-text{font-size:14.5px;font-weight:600;flex:1}
+
+  /* THE KEY PIECE: value pill. struck-through + muted + literally says "value" */
+  .val{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:700;color:var(--muted);
+    background:#f4f5f7;border-radius:999px;padding:2px 9px;margin-left:8px;white-space:nowrap;
+    vertical-align:middle;
+  }
+  .val s{text-decoration:line-through;text-decoration-thickness:1.4px;color:var(--muted)}
+  .val .v-tag{color:var(--green);font-weight:800}        /* "included" / "free" */
+  .offer-feature-tools .offer-feature-text{display:flex;align-items:center;flex-wrap:wrap}
+
+  /* tools dropdown */
+  .offer-tools summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;flex:1}
+  .offer-tools summary::-webkit-details-marker{display:none}
+  .offer-tools summary .caret{margin-left:auto;color:var(--muted);transition:transform .2s}
+  .offer-tools[open] summary .caret{transform:rotate(180deg)}
+  .offer-tools-list{
+    list-style:none;margin:12px 0 4px;padding:14px 16px;background:#fafbfc;border:1px solid var(--line);border-radius:12px;
+    display:flex;flex-direction:column;gap:0;
+  }
+  /* column header so the right side is unmistakably a "value" column */
+  .tools-colhead{
+    display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--muted);padding:0 0 9px;border-bottom:1px dashed #e3e6ea;margin-bottom:4px;
+  }
+  .offer-tools-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed #eef0f3;font-size:13.5px}
+  .offer-tools-list li:last-child{border-bottom:none}
+  .offer-tools-list li > span:first-child{color:var(--ink-soft)}
+  .tool-val{display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .tool-val s{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.4px;font-size:12.5px}
+  .tool-val .v-free{color:var(--green);font-weight:800;font-size:12px}
+
+  /* VALUE-STACK ROLL-UP — the Hormozi close. anchors total worth vs the real price */
+  .stack-total{
+    margin-top:20px;border-radius:14px;padding:16px 18px;
+    border:1px dashed #d8dce1;background:#fafbfc;
+  }
+  .stack-row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+  .stack-row + .stack-row{margin-top:8px}
+  .stack-row .lbl{color:var(--ink-soft);font-weight:600}
+  .stack-row .amt{font-weight:700;color:var(--ink-soft)}
+  .stack-row .amt s{color:var(--muted);text-decoration-thickness:1.6px}
+  .stack-row.pay{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
+  .stack-row.pay .lbl{color:var(--ink);font-weight:800;font-size:15px}
+  .stack-row.pay .amt{font-size:20px;font-weight:900;color:var(--ink)}
+  .offer-tier-paid .stack-row.pay .amt{color:var(--orange)}
+  .stack-save{margin-top:6px;font-size:12px;color:var(--green);font-weight:700;text-align:right}
+
+  .offer-tier-cta{
+    margin-top:18px;width:100%;border:none;border-radius:999px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;
+  }
+  .offer-tier-cta-free{background:#fff;border:1.5px solid #d6dae0;color:var(--ink)}
+  .offer-tier-cta-paid{background:var(--orange);color:#fff;box-shadow:0 10px 24px -10px rgba(247,136,12,.7)}
+
+  @media(max-width:760px){
+    .offer-card-grid{grid-template-columns:1fr}
+    .offer-card-title{font-size:27px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="post-card offer-card" id="offerCard">
+    <div class="offer-card-head">
+      <div class="offer-card-title">How do you want to grow?</div>
+    </div>
+
+    <div class="offer-card-grid">
+
+      <!-- ============ FREE TIER ============ -->
+      <div class="offer-tier offer-tier-free">
+        <div class="offer-tier-head">
+          <div class="offer-tier-name">SoloTasker</div>
+          <div class="offer-tier-price">Free</div>
+        </div>
+        <div class="offer-tier-pitch">For independent people who already have their own clients and want to use our tools to run more professionally.</div>
+        <hr class="div">
+        <ul class="offer-feature-list">
+
+          <li class="offer-feature on offer-feature-tools">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"></polyline></svg></span>
+            <details class="offer-tools">
+              <summary>
+                <span class="offer-feature-text">All HappyTask tools
+                  <span class="val"><s>$125/mo</s><span class="v-tag">included</span></span>
+                </span>
+                <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <ul class="offer-tools-list">
+                <li class="tools-colhead"><span>Tool</span><span>Costs elsewhere</span></li>
+                <li><span>CRM for client base building</span><span class="tool-val"><s>$25/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>Custom scheduling &amp; availability</span><span class="tool-val"><s>$15/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>Automated invoicing &amp; payments</span><span class="tool-val"><s>$20/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>In-platform client messaging</span><span class="tool-val"><s>$10/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>Website view tracking</span><span class="tool-val"><s>$15/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>Classroom: pricing &amp; follow-up lessons</span><span class="tool-val"><s>$30/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>ZIP code targeting &amp; self-set rates</span><span class="tool-val"><s>$10/mo</s><span class="v-free">Free</span></span></li>
+              </ul>
+            </details>
+          </li>
+
+          <li class="offer-feature on offer-feature-tools">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"></polyline></svg></span>
+            <span class="offer-feature-label offer-feature-text">Your own website with your services
+              <span class="val"><s>$20/mo</s><span class="v-tag">included</span></span>
+            </span>
+          </li>
+          <li class="offer-feature off">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></span>
+            <span class="offer-feature-label">Not listed in HappyTask search results</span>
+          </li>
+          <li class="offer-feature off">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></span>
+            <span class="offer-feature-label">No background check</span>
+          </li>
+          <li class="offer-feature off">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></span>
+            <span class="offer-feature-label">No HappyTask Starter Kit (shirt, hat, more)</span>
+          </li>
+        </ul>
+
+        <div class="stack-total">
+          <div class="stack-row"><span class="lbl">Tools you'd pay for elsewhere</span><span class="amt"><s>$145/mo</s></span></div>
+          <div class="stack-row pay"><span class="lbl">Your price</span><span class="amt">Free</span></div>
+        </div>
+
+        <button class="offer-tier-cta offer-tier-cta-free" type="button">Choose SoloTasker</button>
+      </div>
+
+      <!-- ============ PAID TIER ============ -->
+      <div class="offer-tier offer-tier-paid">
+        <span class="offer-tier-badge">Most Popular</span>
+        <div class="offer-tier-head">
+          <div class="offer-tier-name">HappyTasker</div>
+          <div class="offer-tier-price">$49 one time</div>
+        </div>
+        <div class="offer-tier-pitch">For people who want clients sent to them and a better shot at growing through the platform.</div>
+
+        <details class="offer-guarantee">
+          <summary class="offer-guarantee-header">
+            <span class="offer-guarantee-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"></polyline></svg></span>
+            <span>30-Day Money Back Guarantee</span>
+            <svg class="offer-guarantee-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <p class="offer-guarantee-body">Get your profile team-approved. If we don't get you hired within 30 days, your $49 is refundable. <strong>No questions asked.</strong></p>
+        </details>
+
+        <ul class="offer-feature-list">
+          <li class="offer-feature on offer-feature-tools">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"></polyline></svg></span>
+            <details class="offer-tools">
+              <summary>
+                <span class="offer-feature-text">All HappyTask tools
+                  <span class="val"><s>$125/mo</s><span class="v-tag">included</span></span>
+                </span>
+                <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <ul class="offer-tools-list">
+                <li class="tools-colhead"><span>Tool</span><span>Costs elsewhere</span></li>
+                <li><span>CRM for client base building</span><span class="tool-val"><s>$25/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>Custom scheduling &amp; availability</span><span class="tool-val"><s>$15/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>Automated invoicing &amp; payments</span><span class="tool-val"><s>$20/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>In-platform client messaging</span><span class="tool-val"><s>$10/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>Website view tracking</span><span class="tool-val"><s>$15/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>Classroom: pricing &amp; follow-up lessons</span><span class="tool-val"><s>$30/mo</s><span class="v-free">Free</span></span></li>
+                <li><span>ZIP code targeting &amp; self-set rates</span><span class="tool-val"><s>$10/mo</s><span class="v-free">Free</span></span></li>
+              </ul>
+            </details>
+          </li>
+
+          <li class="offer-feature on">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"></polyline></svg></span>
+            <span class="offer-feature-label offer-feature-text">Your own website with your services
+              <span class="val"><s>$20/mo</s><span class="v-tag">included</span></span>
+            </span>
+          </li>
+          <li class="offer-feature on">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"></polyline></svg></span>
+            <span class="offer-feature-label offer-feature-text">Listed in HappyTask search results
+              <span class="val"><span class="v-tag" style="color:var(--orange)">the $49 unlocks this</span></span>
+            </span>
+          </li>
+          <li class="offer-feature on">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"></polyline></svg></span>
+            <span class="offer-feature-label offer-feature-text">Background check
+              <span class="val"><s>$45</s><span class="v-tag">included</span></span>
+            </span>
+          </li>
+          <li class="offer-feature on">
+            <span class="offer-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"></polyline></svg></span>
+            <span class="offer-feature-label offer-feature-text">HappyTask Starter Kit (shirt, hat, more)
+              <span class="val"><s>$40</s><span class="v-tag">included</span></span>
+            </span>
+          </li>
+        </ul>
+
+        <!-- VALUE-STACK ROLL-UP: monthly value line mirrors the free side,
+             one-time perks get their own line so the units never get mixed. -->
+        <div class="stack-total">
+          <div class="stack-row"><span class="lbl">Tools you'd pay for elsewhere</span><span class="amt"><s>$145/mo</s></span></div>
+          <div class="stack-row"><span class="lbl">Background check + starter kit</span><span class="amt"><s>$85</s></span></div>
+          <div class="stack-row pay"><span class="lbl">Your price, one time</span><span class="amt">$49</span></div>
+        </div>
+
+        <button class="offer-tier-cta offer-tier-cta-paid" type="button">Choose HappyTasker</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>
